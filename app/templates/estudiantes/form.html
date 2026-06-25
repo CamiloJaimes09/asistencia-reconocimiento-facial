@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if estudiante else 'Registrar' }} Estudiante{% endblock %}
+{% block page_title %}{{ 'Editar Estudiante' if estudiante else 'Registrar Estudiante' }}{% endblock %}
+{% block breadcrumb %}<span>/ Estudiantes</span><span>/ {{ 'Editar' if estudiante else 'Nuevo' }}</span>{% endblock %}
+
+{% block content %}
+<form class="form-layout" method="post" enctype="multipart/form-data">
+  <section class="card">
+    <div class="card-header">
+      <h2>Datos académicos</h2>
+    </div>
+    <div class="card-body form-grid">
+      <label class="form-group">
+        <span class="form-label">Código institucional</span>
+        <input class="form-control" name="codigo" required value="{{ estudiante.codigo if estudiante else '' }}">
+      </label>
+      <label class="form-group">
+        <span class="form-label">Nombres</span>
+        <input class="form-control" name="nombres" required value="{{ estudiante.nombres if estudiante else '' }}">
+      </label>
+      <label class="form-group">
+        <span class="form-label">Apellidos</span>
+        <input class="form-control" name="apellidos" required value="{{ estudiante.apellidos if estudiante else '' }}">
+      </label>
+      <label class="form-group">
+        <span class="form-label">Correo</span>
+        <input class="form-control" name="correo" type="email" required value="{{ estudiante.correo if estudiante else '' }}">
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Captura biométrica facial</h2>
+    </div>
+    <div class="card-body capture-layout">
+      <div class="capture-preview">
+        <video id="cameraPreview" autoplay playsinline muted></video>
+        <canvas id="captureCanvas" hidden></canvas>
+      </div>
+      <div class="capture-controls">
+        <input type="hidden" id="fotoData" name="foto_data">
+        <label class="form-group">
+          <span class="form-label">Foto alternativa</span>
+          <input class="form-control" type="file" name="foto_archivo" accept="image/*">
+        </label>
+        <div class="button-row">
+          <button class="btn btn-outline" id="startCamera" type="button">Activar cámara</button>
+          <button class="btn btn-primary" id="takePhoto" type="button">Capturar</button>
+        </div>
+        <p class="helper-text" id="captureStatus">
+          {% if estudiante %}Conserva la foto existente si no capturas una nueva.{% else %}La foto se guarda localmente como referencia facial.{% endif %}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="button-row end">
+    <a class="btn btn-outline" href="{{ url_for('estudiantes.listar') }}">Cancelar</a>
+    <button class="btn btn-danger" type="submit">Guardar</button>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/camara.js') }}"></script>
+{% endblock %}
+

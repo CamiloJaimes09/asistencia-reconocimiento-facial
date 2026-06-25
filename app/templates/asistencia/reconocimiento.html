@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Reconocimiento Facial{% endblock %}
+{% block page_title %}Reconocimiento Facial en Tiempo Real{% endblock %}
+{% block breadcrumb %}<span>/ Asistencia</span><span>/ Cámara</span>{% endblock %}
+
+{% block content %}
+<section class="recognition-layout">
+
+    <div class="video-container">
+      <img class="video-feed" src="{{ url_for('reconocimiento.video_feed', id_sesion=sesion.id_sesion) }}" alt="Transmisión de cámara">
+      <div class="recognition-result">
+        <p id="recognitionStatus" class="recognition-warn">Esperando detección facial</p>
+      </div>
+    </div>
+    <div class="snapshot-container" style="margin-top:12px; display:none;">
+      <p class="detail-label">Foto capturada</p>
+      <img id="capturedPhoto" class="video-feed" alt="Foto registrada">
+    </div>
+
+
+  <aside class="card recognition-panel">
+    <div class="card-header">
+      <h2>Sesión activa</h2>
+    </div>
+    <div class="card-body">
+      <p id="successMessage" class="recognition-ok" style="display:none; margin-top:8px; font-weight:bold; color:#00E676;">Asistencia registrada</p>
+      <p class="detail-label">Curso</p>
+      <p class="detail-value">{{ sesion.curso.nombre }}</p>
+      <p class="detail-label">Salón</p>
+      <p class="detail-value">{{ sesion.curso.salon }}</p>
+      <p class="detail-label">Inscritos</p>
+      <p class="detail-value">{{ sesion.curso.estudiantes|length }}</p>
+      <p class="detail-label">Registros</p>
+      <p class="detail-value">{{ sesion.asistencias|length }}</p>
+      <form method="post" action="{{ url_for('asistencia.finalizar', id_sesion=sesion.id_sesion) }}">
+        <button class="btn btn-danger full-button" type="submit">Finalizar sesión</button>
+      </form>
+      <a class="btn btn-outline full-button" href="{{ url_for('asistencia.detalle', id_sesion=sesion.id_sesion) }}">Ver lista</a>
+    </div>
+  </aside>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.RECOGNITION_STATUS_URL = "{{ url_for('reconocimiento.estado_reconocimiento', id_sesion=sesion.id_sesion) }}";
+</script>
+<script src="{{ url_for('static', filename='js/reconocimiento.js') }}"></script>
+{% endblock %}
+

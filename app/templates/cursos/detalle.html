@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ curso.nombre }}{% endblock %}
+{% block page_title %}{{ curso.nombre }}{% endblock %}
+{% block breadcrumb %}<span>/ Cursos</span><span>/ {{ curso.nombre }}</span>{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+  <article class="card-stat">
+    <span class="stat-label">Salón</span>
+    <strong class="stat-value stat-text">{{ curso.salon }}</strong>
+  </article>
+  <article class="card-stat red">
+    <span class="stat-label">Horario</span>
+    <strong class="stat-value stat-text">{{ curso.horario_legible }}</strong>
+  </article>
+  <article class="card-stat gray">
+    <span class="stat-label">Inscritos</span>
+    <strong class="stat-value">{{ curso.estudiantes|length }}</strong>
+  </article>
+</section>
+
+<form class="card" method="post" action="{{ url_for('cursos.asignaciones', id_curso=curso.id_curso) }}">
+  <div class="card-header">
+    <h2>Asignar estudiantes</h2>
+    <button class="btn btn-danger btn-sm" type="submit">Guardar</button>
+  </div>
+  <div class="card-body">
+    <div class="assignment-grid">
+      {% for estudiante in estudiantes %}
+      <label class="assignment-item">
+        <input type="checkbox" name="estudiantes" value="{{ estudiante.id_estudiante }}" {% if estudiante.id_estudiante in inscritos %}checked{% endif %}>
+        <span>{{ estudiante.nombre_completo }}</span>
+        <small>{{ estudiante.codigo }}</small>
+      </label>
+      {% else %}
+      <p class="empty-state">Registra estudiantes antes de asignarlos al curso.</p>
+      {% endfor %}
+    </div>
+  </div>
+</form>
+{% endblock %}

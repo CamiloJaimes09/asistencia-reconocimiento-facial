@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Cursos{% endblock %}
+{% block page_title %}Gestión de Cursos{% endblock %}
+{% block breadcrumb %}<span>/ Cursos</span>{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <h2>Cursos registrados</h2>
+    <a class="btn btn-danger btn-sm" href="{{ url_for('cursos.nuevo') }}">Nuevo</a>
+  </div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table class="uni-table">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Salón</th>
+            <th>Horario</th>
+            <th>Estudiantes</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for curso in cursos %}
+          <tr>
+            <td><a href="{{ url_for('cursos.detalle', id_curso=curso.id_curso) }}">{{ curso.nombre }}</a></td>
+            <td>{{ curso.salon }}</td>
+            <td>{{ curso.horario_legible }}</td>
+            <td>{{ curso.estudiantes|length }}</td>
+            <td class="row-actions">
+              <a class="btn btn-primary btn-sm" href="{{ url_for('cursos.detalle', id_curso=curso.id_curso) }}">Inscribir Estudiantes</a>
+              <a class="btn btn-outline btn-sm" href="{{ url_for('cursos.editar', id_curso=curso.id_curso) }}">Editar</a>
+              <form method="post" action="{{ url_for('cursos.eliminar', id_curso=curso.id_curso) }}" onsubmit="return confirm('¿Eliminar curso y sesiones asociadas?')">
+                <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="empty-state">No hay cursos registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

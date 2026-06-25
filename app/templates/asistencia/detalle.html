@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Asistencia{% endblock %}
+{% block page_title %}Lista de Asistencia{% endblock %}
+{% block breadcrumb %}<span>/ Asistencia</span><span>/ Sesión {{ sesion.id_sesion }}</span>{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+  <article class="card-stat">
+    <span class="stat-label">Curso</span>
+    <strong class="stat-value stat-text">{{ sesion.curso.nombre }}</strong>
+  </article>
+  <article class="card-stat red">
+    <span class="stat-label">Estado</span>
+    <strong class="stat-value stat-text">{{ sesion.estado }}</strong>
+  </article>
+  <article class="card-stat gray">
+    <span class="stat-label">Presentes</span>
+    <strong class="stat-value">{{ sesion.asistencias|length }}</strong>
+    <span class="stat-sub">de {{ sesion.curso.estudiantes|length }} inscritos</span>
+  </article>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Registros de la sesión</h2>
+    {% if sesion.estado == 'ACTIVA' %}
+    <a class="btn btn-danger btn-sm" href="{{ url_for('asistencia.reconocimiento', id_sesion=sesion.id_sesion) }}">Volver a cámara</a>
+    {% endif %}
+  </div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table class="uni-table">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Estudiante</th>
+            <th>Hora</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for asistencia in sesion.asistencias|sort(attribute='fecha_hora') %}
+          <tr>
+            <td>{{ asistencia.estudiante.codigo }}</td>
+            <td>{{ asistencia.estudiante.nombre_completo }}</td>
+            <td>{{ asistencia.fecha_hora.strftime('%H:%M:%S') }}</td>
+            <td><span class="badge badge-success">{{ asistencia.estado }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="empty-state">Aún no hay asistencias registradas en esta sesión.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

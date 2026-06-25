@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Control de Asistencia{% endblock %} · Unipamplona</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/unipamplona.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       NAVBAR INSTITUCIONAL
+       Azul oscuro a la izquierda con escudo,
+       menú de navegación al centro,
+       badge de sesión activa a la derecha
+  ══════════════════════════════════════════ -->
+  <nav class="navbar">
+
+    <!-- Marca: escudo + nombre institución -->
+    <div class="navbar-brand">
+      <img src="{{ url_for('static', filename='img/escudo.png') }}"
+           alt="Escudo Universidad de Pamplona"
+           class="navbar-escudo"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+      <!-- Fallback SVG si no existe la imagen -->
+      <div class="escudo-fallback" style="display:none">UP</div>
+      <div class="brand-text">
+        <span class="brand-universidad">Universidad de</span>
+        <span class="brand-pamplona">PAMPLONA</span>
+      </div>
+    </div>
+
+    <!-- Menú de navegación -->
+    <ul class="navbar-menu">
+      <li><a href="{{ url_for('main.index') }}"
+             class="nav-item {% if request.endpoint == 'main.index' %}active{% endif %}">
+        <i class="nav-icon"></i> Inicio
+      </a></li>
+      <li><a href="{{ url_for('estudiantes.listar') }}"
+             class="nav-item {% if 'estudiantes' in request.endpoint %}active{% endif %}">
+        Estudiantes
+      </a></li>
+      <li><a href="{{ url_for('cursos.listar') }}"
+             class="nav-item {% if 'cursos' in request.endpoint %}active{% endif %}">
+        Cursos
+      </a></li>
+      <li><a href="{{ url_for('asistencia.sesiones') }}"
+             class="nav-item {% if request.endpoint in ['asistencia.sesiones', 'asistencia.reconocimiento', 'asistencia.detalle'] %}active{% endif %}">
+        Asistencia
+      </a></li>
+      <li><a href="{{ url_for('asistencia.punto') }}"
+             class="nav-item {% if request.endpoint in ['asistencia.punto', 'asistencia.punto_estudiante'] %}active{% endif %}">
+        Marcación
+      </a></li>
+      <li><a href="{{ url_for('asistencia.reportes') }}"
+             class="nav-item {% if request.endpoint == 'asistencia.reportes' %}active{% endif %}">
+        Reportes
+      </a></li>
+    </ul>
+
+    <!-- Estado de sesión activa -->
+    <div class="navbar-right">
+      {% if sesion_activa %}
+      <span class="badge-sesion-activa">
+        <span class="dot-pulse"></span> Sesión activa
+      </span>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════
+       CABECERA DE PÁGINA
+       Azul institucional con borde rojo inferior,
+       título de la sección y breadcrumb
+  ══════════════════════════════════════════ -->
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">{% block page_title %}Panel de Control{% endblock %}</h1>
+      <p class="page-subtitle">
+  
+      </p>
+    </div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ url_for('main.index') }}">Inicio</a>
+      {% block breadcrumb %}{% endblock %}
+    </nav>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       MENSAJES FLASH (alertas del sistema)
+  ══════════════════════════════════════════ -->
+  <div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       CONTENIDO PRINCIPAL
+  ══════════════════════════════════════════ -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ══════════════════════════════════════════
+       FOOTER INSTITUCIONAL
+       Fondo oscuro, escudo pequeño a la izquierda,
+       datos de contacto a la derecha
+  ══════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-left">
+      <img src="{{ url_for('static', filename='img/escudo.png') }}"
+           alt="Escudo Universidad de Pamplona"
+           class="footer-escudo"
+           onerror="this.style.display='none'">
+      <div>
+        <p class="footer-nombre">Universidad de Pamplona · Sede Villa del Rosario</p>
+        <div class="footer-divider-red"></div>
+        <p class="footer-texto">
+          Sistema de Control de Asistencia · 2026
+        </p>
+      </div>
+    </div>
+    <div class="footer-right">
+      <p>Tels: (+57) 315 342 9495 · 316 024 4475</p>
+      <p>www.unipamplona.edu.co</p>
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

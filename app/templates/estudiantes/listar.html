@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Estudiantes{% endblock %}
+{% block page_title %}Gestión de Estudiantes{% endblock %}
+{% block breadcrumb %}<span>/ Estudiantes</span>{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <h2>Estudiantes registrados</h2>
+    <a class="btn btn-danger btn-sm" href="{{ url_for('estudiantes.nuevo') }}">Nuevo</a>
+  </div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table class="uni-table">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Cursos</th>
+            <th>Biometría</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for estudiante in estudiantes %}
+          <tr>
+            <td>{{ estudiante.codigo }}</td>
+            <td>{{ estudiante.nombre_completo }}</td>
+            <td>{{ estudiante.correo }}</td>
+            <td>{{ estudiante.cursos|length }}</td>
+            <td><span class="badge badge-success">Local</span></td>
+            <td class="row-actions">
+              <a class="btn btn-outline btn-sm" href="{{ url_for('estudiantes.editar', id_estudiante=estudiante.id_estudiante) }}">Editar</a>
+              <form method="post" action="{{ url_for('estudiantes.eliminar', id_estudiante=estudiante.id_estudiante) }}" onsubmit="return confirm('¿Eliminar estudiante y biometría local?')">
+                <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="empty-state">No hay estudiantes registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

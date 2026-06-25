@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Asistencia{% endblock %}
+{% block page_title %}Sesiones de Asistencia{% endblock %}
+{% block breadcrumb %}<span>/ Asistencia</span>{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <h2>Iniciar sesión de asistencia</h2>
+  </div>
+  <form class="card-body form-grid" method="post" action="{{ url_for('asistencia.iniciar') }}">
+    <label class="form-group">
+      <span class="form-label">Curso</span>
+      <select class="form-control" name="id_curso" id="id_curso_select" required>
+        <option value="">Selecciona un curso</option>
+        {% for curso in cursos %}
+        <option value="{{ curso.id_curso }}" 
+                data-fecha="{{ curso.fecha_form }}"
+                data-inicio="{{ curso.hora_inicio_form }}"
+                data-fin="{{ curso.hora_fin_form }}">{{ curso.nombre }} · {{ curso.salon }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="form-group">
+      <span class="form-label">Fecha de sesión</span>
+      <input class="form-control" type="date" name="fecha" id="sesion_fecha" required>
+    </label>
+    <label class="form-group">
+      <span class="form-label">Hora de inicio</span>
+      <input class="form-control" type="time" name="hora_inicio" id="sesion_inicio" required>
+    </label>
+    <label class="form-group">
+      <span class="form-label">Hora de finalización</span>
+      <input class="form-control" type="time" name="hora_fin" id="sesion_fin" required>
+    </label>
+    <div class="button-row end full-row" style="margin-top: 15px;">
+      <button class="btn btn-danger" type="submit">Iniciar Sesión de Asistencia</button>
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Historial de sesiones</h2>
+  </div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table class="uni-table">
+        <thead>
+          <tr>
+            <th>Curso</th>
+            <th>Fecha</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sesion in sesiones %}
+          <tr>
+            <td>{{ sesion.curso.nombre }}</td>
+            <td>{{ sesion.fecha.strftime('%Y-%m-%d') }}</td>
+            <td>{{ sesion.hora_inicio.strftime('%H:%M') }}</td>
+            <td>{{ sesion.hora_fin.strftime('%H:%M') if sesion.hora_fin else 'En curso' }}</td>
+            <td><span class="badge {{ 'badge-success' if sesion.estado == 'ACTIVA' else 'badge-info' }}">{{ sesion.estado }}</span></td>
+            <td class="row-actions">
+              {% if sesion.estado == 'ACTIVA' %}
+                <a class="btn btn-outline btn-sm" href="{{ url_for('asistencia.punto_estudiante', id_sesion=sesion.id_sesion) }}">Vista estudiante</a>
+              {% endif %}
+              <a class="btn btn-outline btn-sm" href="{{ url_for('asistencia.detalle', id_sesion=sesion.id_sesion) }}">Lista</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="empty-state">No hay sesiones de asistencia.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('id_curso_select').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    const fecha = selectedOption.getAttribute('data-fecha');
+    const inicio = selectedOption.getAttribute('data-inicio');
+    const fin = selectedOption.getAttribute('data-fin');
+
+    const dateInput = document.getElementById('sesion_fecha');
+    const inicioInput = document.getElementById('sesion_inicio');
+    const finInput = document.getElementById('sesion_fin');
+
+    if (fecha && dateInput) dateInput.value = fecha;
+    if (inicio && inicioInput) inicioInput.value = inicio;
+    if (fin && finInput) finInput.value = fin;
+  });
+
+  // Pre-fill with today's date and current time if nothing selected
+  window.addEventListener('DOMContentLoaded', () => {
+    const now = new Date();
+    const dateInput = document.getElementById('sesion_fecha');
+    const inicioInput = document.getElementById('sesion_inicio');
+    const finInput = document.getElementById('sesion_fin');
+
+    if (dateInput && !dateInput.value) {
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      dateInput.value = `${year}-${month}-${day}`;
+    }
+
+    if (inicioInput && !inicioInput.value) {
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      inicioInput.value = `${hours}:${minutes}`;
+      
+      if (finInput && !finInput.value) {
+        // Default session duration: 1.5 hours (90 minutes)
+        const endNow = new Date(now.getTime() + 90 * 60 * 1000);
+        const endHours = String(endNow.getHours()).padStart(2, '0');
+        const endMinutes = String(endNow.getMinutes()).padStart(2, '0');
+        finInput.value = `${endHours}:${endMinutes}`;
+      }
+    }
+  });
+</script>
+{% endblock %}

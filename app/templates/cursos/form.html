@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar' if curso else 'Crear' }} Curso{% endblock %}
+{% block page_title %}{{ 'Editar Curso' if curso else 'Crear Curso' }}{% endblock %}
+{% block breadcrumb %}<span>/ Cursos</span><span>/ {{ 'Editar' if curso else 'Nuevo' }}</span>{% endblock %}
+
+{% block content %}
+<form class="card" method="post">
+  <div class="card-header">
+    <h2>Información del curso</h2>
+  </div>
+  <div class="card-body form-grid">
+    <label class="form-group">
+      <span class="form-label">Nombre</span>
+      <input class="form-control" name="nombre" required value="{{ curso.nombre if curso else '' }}">
+    </label>
+    <label class="form-group">
+      <span class="form-label">Salón</span>
+      <input class="form-control" name="salon" required value="{{ curso.salon if curso else '' }}">
+    </label>
+    <label class="form-group">
+      <span class="form-label">Fecha de clase</span>
+      <input class="form-control" name="fecha_programada" type="date" required value="{{ curso.fecha_form if curso else '' }}">
+    </label>
+    <label class="form-group">
+      <span class="form-label">Hora de inicio</span>
+      <input class="form-control" name="hora_inicio_programada" type="time" required value="{{ curso.hora_inicio_form if curso else '' }}">
+    </label>
+    <label class="form-group">
+      <span class="form-label">Hora de finalización</span>
+      <input class="form-control" name="hora_fin_programada" type="time" required value="{{ curso.hora_fin_form if curso else '' }}">
+    </label>
+    <div class="button-row end full-row">
+      <a class="btn btn-outline" href="{{ url_for('cursos.listar') }}">Cancelar</a>
+      <button class="btn btn-danger" type="submit">Guardar</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

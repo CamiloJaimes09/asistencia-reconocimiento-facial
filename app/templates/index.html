@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Panel de Control{% endblock %}
+{% block page_title %}Panel de Control{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+  <article class="card-stat">
+    <span class="stat-label">Estudiantes</span>
+    <strong class="stat-value">{{ stats.estudiantes }}</strong>
+    <span class="stat-sub">registrados con biometría</span>
+  </article>
+  <article class="card-stat red">
+    <span class="stat-label">Cursos</span>
+    <strong class="stat-value">{{ stats.cursos }}</strong>
+    <span class="stat-sub">disponibles para asistencia</span>
+  </article>
+  <article class="card-stat">
+    <span class="stat-label">Sesiones activas</span>
+    <strong class="stat-value">{{ stats.sesiones_activas }}</strong>
+    <span class="stat-sub">reconocimiento en curso</span>
+  </article>
+  <article class="card-stat gray">
+    <span class="stat-label">Asistencias</span>
+    <strong class="stat-value">{{ stats.asistencias }}</strong>
+    <span class="stat-sub">registros almacenados</span>
+  </article>
+</section>
+
+
+<section class="action-grid">
+  <a class="action-panel" href="{{ url_for('estudiantes.nuevo') }}">
+    <span>Registrar estudiante</span>
+    <strong>Captura facial y datos personales</strong>
+  </a>
+  <a class="action-panel" href="{{ url_for('cursos.nuevo') }}">
+    <span>Crear curso</span>
+    <strong>Salón, calendario y matrícula</strong>
+  </a>
+  <a class="action-panel" href="{{ url_for('asistencia.sesiones') }}">
+    <span>Iniciar asistencia</span>
+    <strong>Sesiones con cámara local</strong>
+  </a>
+  <a class="action-panel" href="{{ url_for('asistencia.reportes') }}">
+    <span>Consultar reportes</span>
+    <strong>Historial por curso o estudiante</strong>
+  </a>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Sesiones recientes</h2>
+  </div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table class="uni-table">
+        <thead>
+          <tr>
+            <th>Curso</th>
+            <th>Fecha</th>
+            <th>Inicio</th>
+            <th>Estado</th>
+            <th>Registros</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sesion in sesiones %}
+          <tr>
+            <td><a href="{{ url_for('asistencia.detalle', id_sesion=sesion.id_sesion) }}">{{ sesion.curso.nombre }}</a></td>
+            <td>{{ sesion.fecha.strftime('%Y-%m-%d') }}</td>
+            <td>{{ sesion.hora_inicio.strftime('%H:%M') }}</td>
+            <td><span class="badge {{ 'badge-success' if sesion.estado == 'ACTIVA' else 'badge-info' }}">{{ sesion.estado }}</span></td>
+            <td>{{ sesion.asistencias|length }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="empty-state">Aún no hay sesiones registradas.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Reportes{% endblock %}
+{% block page_title %}Reportes e Historial{% endblock %}
+{% block breadcrumb %}<span>/ Reportes</span>{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <h2>Filtros de consulta</h2>
+  </div>
+  <form class="card-body inline-form" method="get">
+    <label class="form-group grow">
+      <span class="form-label">Curso</span>
+      <select class="form-control" name="id_curso">
+        <option value="">Todos</option>
+        {% for curso in cursos %}
+        <option value="{{ curso.id_curso }}" {% if filtros.id_curso == curso.id_curso %}selected{% endif %}>{{ curso.nombre }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="form-group grow">
+      <span class="form-label">Estudiante</span>
+      <select class="form-control" name="id_estudiante">
+        <option value="">Todos</option>
+        {% for estudiante in estudiantes %}
+        <option value="{{ estudiante.id_estudiante }}" {% if filtros.id_estudiante == estudiante.id_estudiante %}selected{% endif %}>{{ estudiante.nombre_completo }} · {{ estudiante.codigo }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-danger" type="submit">Consultar</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Historial de asistencias</h2>
+  </div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table class="uni-table">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Curso</th>
+            <th>Código</th>
+            <th>Estudiante</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for asistencia in asistencias %}
+          <tr>
+            <td>{{ asistencia.fecha_hora.strftime('%Y-%m-%d') }}</td>
+            <td>{{ asistencia.fecha_hora.strftime('%H:%M:%S') }}</td>
+            <td>{{ asistencia.sesion.curso.nombre }}</td>
+            <td>{{ asistencia.estudiante.codigo }}</td>
+            <td>{{ asistencia.estudiante.nombre_completo }}</td>
+            <td><span class="badge badge-success">{{ asistencia.estado }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="empty-state">No hay registros para los filtros seleccionados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+

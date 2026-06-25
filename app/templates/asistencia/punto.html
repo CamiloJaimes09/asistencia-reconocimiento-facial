@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Marcación Estudiantil{% endblock %}
+{% block page_title %}Punto de Marcación Estudiantil{% endblock %}
+{% block breadcrumb %}<span>/ Marcación</span>{% endblock %}
+
+{% block content %}
+<section class="student-entry-hero">
+  <div>
+    <span class="hero-kicker">Interfaz visible para estudiantes</span>
+    <h2>Selecciona la sesión activa que se mostrará en el punto de asistencia</h2>
+    <p>Esta pantalla está pensada para un equipo ubicado en la entrada del aula: cámara grande, confirmación inmediata y cero controles administrativos.</p>
+  </div>
+</section>
+
+<section class="session-pick-grid">
+  {% for sesion in sesiones %}
+  <article class="session-pick">
+    <span class="badge badge-success">Activa</span>
+    <h3>{{ sesion.curso.nombre }}</h3>
+    <p>{{ sesion.curso.salon }} · {{ sesion.curso.horario_legible }}</p>
+    <div class="session-pick-meta">
+      <strong>{{ sesion.curso.estudiantes|length }}</strong>
+      <span>estudiantes inscritos</span>
+    </div>
+    <a class="btn btn-danger full-button" href="{{ url_for('asistencia.punto_estudiante', id_sesion=sesion.id_sesion) }}">Abrir vista estudiante</a>
+  </article>
+  {% else %}
+  <article class="empty-panel">
+    <h3>No hay sesiones activas</h3>
+    <p>Inicia una sesión desde el módulo de asistencia para habilitar la pantalla de marcación estudiantil.</p>
+    <a class="btn btn-outline" href="{{ url_for('asistencia.sesiones') }}">Ir a sesiones</a>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
+

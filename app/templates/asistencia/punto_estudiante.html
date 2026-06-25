@@ -1,0 +1,860 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Punto de Marcación Estudiantil Unipamplona</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --uni-blue: #006599;
+      --uni-blue-light: #0088cc;
+      --uni-red: #AD3333;
+      --uni-dark-bg: #050c14;
+      --uni-panel-bg: rgba(10, 25, 41, 0.7);
+      --uni-panel-border: rgba(255, 255, 255, 0.08);
+      
+      --color-success: #00E676;
+      --color-warning: #FFD600;
+      --color-error: #FF1744;
+      --color-wait: #00B0FF;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--uni-dark-bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0, 101, 153, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(173, 51, 51, 0.12) 0%, transparent 40%),
+        linear-gradient(180deg, #02060b 0%, #06101d 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* KIOSK CONTAINER */
+    .kiosk-wrapper {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 24px;
+      padding: 24px;
+      height: calc(100vh - 64px);
+    }
+
+    /* HEADER */
+    .kiosk-header {
+      height: 64px;
+      background: rgba(2, 6, 11, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--uni-panel-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--uni-blue), var(--uni-red));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 15px rgba(0, 101, 153, 0.4);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-size: 12px;
+      font-weight: 400;
+      color: #a0aec0;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-subtitle {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+    }
+
+    .kiosk-clock {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-family: monospace;
+      color: #ffffff;
+    }
+
+    .clock-date {
+      font-size: 11px;
+      color: #a0aec0;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* LEFT CAMERA SECTION */
+    .camera-section {
+      display: flex;
+      flex-direction: column;
+      background: var(--uni-panel-bg);
+      border: 1px solid var(--uni-panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(20px);
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      justify-content: center;
+    }
+
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+      background: #020509;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(255, 255, 255, 0.05);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    /* State border glows */
+    .camera-viewport.state-wait {
+      border-color: rgba(0, 176, 255, 0.3);
+      box-shadow: 0 0 30px rgba(0, 176, 255, 0.15);
+    }
+    .camera-viewport.state-ok {
+      border-color: var(--color-success);
+      box-shadow: 0 0 35px rgba(0, 230, 118, 0.3);
+    }
+    .camera-viewport.state-warn {
+      border-color: var(--color-warning);
+      box-shadow: 0 0 35px rgba(255, 214, 0, 0.3);
+    }
+    .camera-viewport.state-err {
+      border-color: var(--color-error);
+      box-shadow: 0 0 35px rgba(255, 23, 68, 0.3);
+    }
+
+    .camera-stream {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* RETICLE OVERLAYS */
+    .scanner-target {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .target-corner {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border: 3px solid var(--color-wait);
+      transition: border-color 0.4s ease;
+    }
+
+    .viewport.state-wait .target-corner { border-color: var(--color-wait); }
+    .viewport.state-ok .target-corner { border-color: var(--color-success); }
+    .viewport.state-warn .target-corner { border-color: var(--color-warning); }
+    .viewport.state-err .target-corner { border-color: var(--color-error); }
+
+    .top-left     { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 8px; }
+    .top-right    { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 8px; }
+    .bottom-left  { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 8px; }
+    .bottom-right { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 8px; }
+
+    .scanner-laser {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--color-wait), transparent);
+      animation: scan 3s ease-in-out infinite;
+      pointer-events: none;
+      opacity: 0.8;
+      transition: background 0.4s ease;
+    }
+    .viewport.state-ok .scanner-laser { background: linear-gradient(90deg, transparent, var(--color-success), transparent); }
+    .viewport.state-warn .scanner-laser { background: linear-gradient(90deg, transparent, var(--color-warning), transparent); }
+    .viewport.state-err .scanner-laser { background: linear-gradient(90deg, transparent, var(--color-error), transparent); }
+
+    @keyframes scan {
+      0%, 100% { top: 10%; opacity: 0.3; }
+      50% { top: 90%; opacity: 1; }
+    }
+
+    .live-indicator {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--color-success);
+      animation: blink 1.2s infinite alternate;
+    }
+
+    @keyframes blink {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    /* SCREEN FEEDBACK MESSAGES */
+    .kiosk-status-bar {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .kiosk-status-bar.wait {
+      border-color: rgba(0, 176, 255, 0.2);
+      background: rgba(0, 176, 255, 0.05);
+    }
+    .kiosk-status-bar.ok {
+      border-color: rgba(0, 230, 118, 0.3);
+      background: rgba(0, 230, 118, 0.08);
+    }
+    .kiosk-status-bar.warn {
+      border-color: rgba(255, 214, 0, 0.3);
+      background: rgba(255, 214, 0, 0.08);
+    }
+    .kiosk-status-bar.err {
+      border-color: rgba(255, 23, 68, 0.3);
+      background: rgba(255, 23, 68, 0.08);
+    }
+
+    .status-eyebrow {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #a0aec0;
+      letter-spacing: 0.1em;
+      margin-bottom: 4px;
+    }
+
+    .status-message {
+      font-size: 24px;
+      font-weight: 700;
+      transition: color 0.3s ease;
+    }
+
+    .wait .status-message { color: var(--color-wait); }
+    .ok .status-message { color: var(--color-success); }
+    .warn .status-message { color: var(--color-warning); }
+    .err .status-message { color: var(--color-error); }
+
+    /* RIGHT INFO SIDEBAR */
+    .kiosk-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .side-card {
+      background: var(--uni-panel-bg);
+      border: 1px solid var(--uni-panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(20px);
+      padding: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .course-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .course-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .detail-label {
+      color: #a0aec0;
+    }
+
+    .detail-value {
+      font-weight: 600;
+    }
+
+    /* COUNT BANNER */
+    .counter-widget {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .counter-circle {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 101, 153, 0.3), rgba(0, 101, 153, 0.1));
+      border: 2px solid var(--uni-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(0, 101, 153, 0.25);
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .counter-circle.pulse {
+      transform: scale(1.18);
+      border-color: var(--color-success);
+      box-shadow: 0 0 20px rgba(0, 230, 118, 0.4);
+    }
+
+    .counter-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .counter-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .counter-desc {
+      font-size: 12px;
+      color: #a0aec0;
+      margin-top: 2px;
+    }
+
+    /* RECENT LOGS */
+    .logs-widget {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 200px;
+    }
+
+    .logs-header {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a0aec0;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .logs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .log-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: slideIn 0.3s ease forwards;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .log-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .log-code {
+      font-size: 11px;
+      color: #a0aec0;
+      font-family: monospace;
+    }
+
+    .log-right {
+      text-align: right;
+    }
+
+    .log-time {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-success);
+      background: rgba(0, 230, 118, 0.08);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 230, 118, 0.15);
+    }
+
+    /* FOOTER/ADMIN ICON */
+    .kiosk-footer {
+      height: 48px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #718096;
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .admin-link {
+      color: #4a5568;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .admin-link:hover {
+      color: #a0aec0;
+    }
+
+    .admin-icon {
+      font-size: 14px;
+    }
+
+    .empty-logs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      font-size: 12px;
+      color: #4a5568;
+      text-align: center;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- KIOSK TOP HEADER -->
+  <header class="kiosk-header">
+    <div class="brand">
+      <div class="brand-logo-circle">UP</div>
+      <div class="brand-text">
+        <span class="brand-title">UNIVERSIDAD DE PAMPLONA</span>
+        <span class="brand-subtitle">Control de Asistencia</span>
+      </div>
+    </div>
+    <div class="kiosk-clock">
+      <div class="clock-time" id="clockTime">00:00:00</div>
+      <div class="clock-date" id="clockDate">Cargando...</div>
+    </div>
+  </header>
+
+  <!-- KIOSK WORKSPACE -->
+  <main class="kiosk-wrapper">
+    
+    <!-- LEFT SIDE: LIVE FACE RECOGNITION -->
+    <section class="camera-section">
+      <div class="camera-viewport state-wait" id="cameraViewport">
+        <video class="camera-stream" id="browserCamera" autoplay playsinline muted></video>
+        <canvas id="cameraCaptureCanvas" hidden></canvas>
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          <span>CÁMARA LOCAL</span>
+        </div>
+        <div class="scanner-target" id="scannerTarget">
+          <div class="target-corner top-left"></div>
+          <div class="target-corner top-right"></div>
+          <div class="target-corner bottom-left"></div>
+          <div class="target-corner bottom-right"></div>
+          <div class="scanner-laser"></div>
+        </div>
+      </div>
+
+      <!-- DYNAMIC STATUS CONTAINER -->
+      <div class="kiosk-status-bar wait" id="statusBar">
+        <div class="status-eyebrow" id="statusEyebrow">BIOMETRÍA FACIAL ACTIVA</div>
+        <div class="status-message" id="statusMessage">Esperando detecciÓn facial</div>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDE: SESSION INFO & STATS -->
+    <aside class="kiosk-sidebar">
+      
+      <!-- Course Info Card -->
+      <div class="side-card">
+        <h2 class="course-title">{{ sesion.curso.nombre }}</h2>
+        <div class="course-details">
+          <div class="detail-row">
+            <span class="detail-label">Aula / Salón</span>
+            <span class="detail-value" style="color: var(--uni-red)">{{ sesion.curso.salon }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Horario</span>
+            <span class="detail-value">{{ sesion.curso.horario_legible }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Estudiantes Inscritos</span>
+            <span class="detail-value">{{ sesion.curso.estudiantes|length }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Counter Card -->
+      <div class="side-card counter-widget">
+        <div class="counter-circle" id="checkinCounter">{{ sesion.asistencias|length }}</div>
+        <div class="counter-info">
+          <span class="counter-title">Marcaciones hoy</span>
+          <span class="counter-desc">Asistencia registrada en tiempo real</span>
+        </div>
+      </div>
+
+      <!-- Recent Checkins Card -->
+      <div class="side-card logs-widget">
+        <div class="logs-header">
+          <span>Últimos ingresos</span>
+          <span style="color: var(--color-success)">Activo</span>
+        </div>
+        <div class="logs-list" id="logsList">
+          {% for a in sesion.asistencias|sort(attribute='fecha_hora', reverse=True) %}
+            {% if loop.index <= 4 %}
+            <div class="log-item">
+              <div class="log-left">
+                <span class="log-name">{{ a.estudiante.nombre_completo }}</span>
+                <span class="log-code">{{ a.estudiante.codigo }}</span>
+              </div>
+              <div class="log-right">
+                <span class="log-time">{{ a.fecha_hora.strftime('%H:%M:%S') }}</span>
+              </div>
+            </div>
+            {% endif %}
+          {% else %}
+            <div class="empty-logs" id="emptyLogs">Aún no hay marcaciones para esta sesión.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- KIOSK FOOTER -->
+  <footer class="kiosk-footer">
+    <span>Sede Villa del Rosario · 2026</span>
+    <a class="admin-link" href="{{ url_for('asistencia.sesiones') }}">
+      <span class="admin-icon"></span>
+      <span>Regresar al Panel</span>
+    </a>
+  </footer>
+
+  <!-- SOUNDS AND DYNAMIC LOGIC -->
+  <script>
+    // System Config
+    window.RECOGNITION_STATUS_URL = "{{ url_for('reconocimiento.estado_reconocimiento', id_sesion=sesion.id_sesion) }}";
+    window.RECOGNITION_PROCESS_URL = "{{ url_for('reconocimiento.procesar_frame', id_sesion=sesion.id_sesion) }}";
+    
+    // Audio Context Synthesizer
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playBeep(frequency, duration, type, volume) {
+      try {
+        initAudio();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(volume || 0.1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.warn("Audio Context error: ", e);
+      }
+    }
+
+    function playSuccess() {
+      // High-pitch pleasant chime
+      playBeep(523.25, 0.15, 'sine', 0.1); // C5
+      setTimeout(() => playBeep(659.25, 0.25, 'sine', 0.1), 80); // E5
+    }
+
+    function playWarning() {
+      // Low dual warning buzzer
+      playBeep(293.66, 0.3, 'triangle', 0.15); // D4
+    }
+
+    function playError() {
+      // Harsh double warning buzzer
+      playBeep(180, 0.2, 'sawtooth', 0.15);
+      setTimeout(() => playBeep(180, 0.2, 'sawtooth', 0.15), 150);
+    }
+
+    // Dynamic Clock
+    function updateClock() {
+      const timeNode = document.getElementById("clockTime");
+      const dateNode = document.getElementById("clockDate");
+      const now = new Date();
+      
+      timeNode.textContent = now.toLocaleTimeString('es-CO', { hour12: false });
+      
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      dateNode.textContent = now.toLocaleDateString('es-CO', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Polling and States
+    const statusNode = document.getElementById("statusMessage");
+    const eyebrowNode = document.getElementById("statusEyebrow");
+    const statusBar = document.getElementById("statusBar");
+    const viewport = document.getElementById("cameraViewport");
+    const counterNode = document.getElementById("checkinCounter");
+    const logsList = document.getElementById("logsList");
+    const emptyLogs = document.getElementById("emptyLogs");
+    const cameraVideo = document.getElementById("browserCamera");
+    const captureCanvas = document.getElementById("cameraCaptureCanvas");
+
+    let lastLoggedMessage = "";
+    let lastRegisteredCount = parseInt(counterNode.textContent) || 0;
+    let processingFrame = false;
+
+    async function checkKioskStatus() {
+      try {
+        const response = await fetch(window.RECOGNITION_STATUS_URL, { cache: "no-store" });
+        const data = await response.json();
+        
+        const currentMessage = data.mensaje || "Esperando detecciÃ³n facial";
+        const currentClass = data.clase || "recognition-warn";
+        const totalCount = data.contador || 0;
+        const recentCheckins = data.recientes || [];
+
+        // Update Text & Status bar theme
+        statusNode.textContent = currentMessage;
+        
+        // Reset classes
+        statusBar.className = "kiosk-status-bar";
+        viewport.className = "camera-viewport";
+
+        if (currentClass === "recognition-ok") {
+          statusBar.classList.add("ok");
+          viewport.classList.add("state-ok");
+          eyebrowNode.textContent = "ACCESO CONFIRMADO";
+        } else if (currentClass === "recognition-warn") {
+          statusBar.classList.add("warn");
+          viewport.classList.add("state-wait");
+          eyebrowNode.textContent = "VERIFICANDO BIOMETRÃA";
+        } else if (currentClass === "recognition-err") {
+          statusBar.classList.add("err");
+          viewport.classList.add("state-err");
+          eyebrowNode.textContent = "ERROR DE LECTURA";
+        } else {
+          statusBar.classList.add("wait");
+          viewport.classList.add("state-wait");
+          eyebrowNode.textContent = "BIOMETRÃA FACIAL ACTIVA";
+        }
+
+        // Handle Audio Chimes on new messages / updates
+        if (currentMessage !== lastLoggedMessage) {
+          if (currentClass === "recognition-ok" && currentMessage.startsWith("Asistencia registrada")) {
+            playSuccess();
+          } else if (currentClass === "recognition-warn" && currentMessage.includes("no pertenece")) {
+            playWarning();
+          } else if (currentClass === "recognition-err") {
+            playError();
+          }
+          lastLoggedMessage = currentMessage;
+        }
+
+        // Handle Counter updates with scale pop animation
+        if (totalCount !== lastRegisteredCount) {
+          counterNode.textContent = totalCount;
+          counterNode.classList.add("pulse");
+          setTimeout(() => counterNode.classList.remove("pulse"), 400);
+          lastRegisteredCount = totalCount;
+        }
+
+        // Render Recent Checkins list dynamically
+        if (recentCheckins.length > 0) {
+          if (emptyLogs) emptyLogs.style.display = "none";
+          
+          let html = "";
+          recentCheckins.forEach(item => {
+            html += `
+              <div class="log-item">
+                <div class="log-left">
+                  <span class="log-name">${item.nombre}</span>
+                  <span class="log-code">${item.codigo}</span>
+                </div>
+                <div class="log-right">
+                  <span class="log-time">${item.hora}</span>
+                </div>
+              </div>
+            `;
+          });
+          logsList.innerHTML = html;
+        } else {
+          if (emptyLogs) {
+            emptyLogs.style.display = "flex";
+          } else {
+            logsList.innerHTML = `<div class="empty-logs" id="emptyLogs">AÃºn no hay marcaciones para esta sesiÃ³n.</div>`;
+          }
+        }
+
+      } catch (error) {
+        console.error("Error checking kiosk status: ", error);
+        statusNode.textContent = "Error de comunicaciÃ³n con el sistema";
+        statusBar.className = "kiosk-status-bar err";
+        viewport.className = "camera-viewport state-err";
+      }
+    }
+
+    // Trigger on user click anywhere to enable Web Audio Context (browser policy)
+    document.addEventListener("click", () => {
+      initAudio();
+    }, { once: true });
+
+    async function startBrowserCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+          audio: false
+        });
+        cameraVideo.srcObject = stream;
+        statusNode.textContent = "Camara local activa. Esperando deteccion facial";
+        statusBar.className = "kiosk-status-bar wait";
+        viewport.className = "camera-viewport state-wait";
+      } catch (error) {
+        console.error("Camera permission error: ", error);
+        statusNode.textContent = "No se pudo activar la camara del navegador";
+        statusBar.className = "kiosk-status-bar err";
+        viewport.className = "camera-viewport state-err";
+      }
+    }
+
+    async function sendFrameForRecognition() {
+      if (processingFrame || !cameraVideo.srcObject || cameraVideo.readyState < 2) return;
+
+      processingFrame = true;
+      try {
+        const width = cameraVideo.videoWidth || 640;
+        const height = cameraVideo.videoHeight || 480;
+        captureCanvas.width = width;
+        captureCanvas.height = height;
+        const ctx = captureCanvas.getContext("2d");
+        ctx.drawImage(cameraVideo, 0, 0, width, height);
+
+        const image = captureCanvas.toDataURL("image/jpeg", 0.82);
+        await fetch(window.RECOGNITION_PROCESS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image })
+        });
+      } catch (error) {
+        console.error("Frame processing error: ", error);
+      } finally {
+        processingFrame = false;
+      }
+    }
+
+    // Initial load and start polling
+    startBrowserCamera();
+    setInterval(sendFrameForRecognition, 2500);
+    setInterval(checkKioskStatus, 1000);
+    checkKioskStatus();
+
+  </script>
+</body>
+</html>
